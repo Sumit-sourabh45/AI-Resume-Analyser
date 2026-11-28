@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { Show, SignInButton, UserButton } from '@clerk/nextjs'
+import { SignInButton, UserButton, useUser } from '@clerk/nextjs'
 import styles from './Navbar.module.css'
 
 const NAV_LINKS = [
@@ -13,6 +13,7 @@ const NAV_LINKS = [
 ]
 
 export default function Navbar() {
+  const { isSignedIn } = useUser()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const toggle = useCallback(() => setMenuOpen((v) => !v), [])
@@ -50,14 +51,13 @@ export default function Navbar() {
             Analyze my resume
           </a>
           <div className={styles.authGroup}>
-            <Show when="signed-out">
+            {isSignedIn ? (
+              <UserButton />
+            ) : (
               <SignInButton mode="modal">
                 <button className={styles.signInButton}>Sign in</button>
               </SignInButton>
-            </Show>
-            <Show when="signed-in">
-              <UserButton />
-            </Show>
+            )}
           </div>
         </div>
 
@@ -93,18 +93,17 @@ export default function Navbar() {
             Analyze my resume
           </a>
           <div className={styles.mobileAuth}>
-            <Show when="signed-out">
+            {isSignedIn ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <UserButton showName />
+              </div>
+            ) : (
               <SignInButton mode="modal">
                 <button className={styles.signInButton} onClick={close}>
                   Sign in
                 </button>
               </SignInButton>
-            </Show>
-            <Show when="signed-in">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <UserButton showName />
-              </div>
-            </Show>
+            )}
           </div>
         </div>
       )}
