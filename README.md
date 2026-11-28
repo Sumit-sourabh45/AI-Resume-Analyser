@@ -64,7 +64,7 @@ Prioritized (High / Medium / Low) recommendations that cite specific lines from 
 ### ⚙️ Under the Hood
 - **Serverless PDF Extraction:** in-memory text extraction with `unpdf`, preserving line breaks and structure without native C++ dependencies. Scanned/image-only PDFs are caught gracefully.
 - **Clerk Authentication & Route Security:** protected `/api/analyze` endpoint requiring authentication (Google or Email) to prevent quota abuse and ensure secure access.
-- **Cascading Model Fallback:** requests start with `gemini-3.5-flash` and automatically cascade to `gemini-3.5-flash-lite` on rate limits or demand spikes.
+- **Cascading Model Fallback:** requests start with `gemini-3.6-flash` and automatically cascade to `gemini-3.5-flash-lite` on rate limits or demand spikes.
 - **Copy Summary:** one click copies the full analysis (score, missing keywords, tips) as clean plain text.
 - **Zero Data Retention:** in-memory processing only, with no database and no disk logging.
 
@@ -101,7 +101,7 @@ flowchart TD
     B --> C
     D["📋 Paste Job Description"] --> E
     C --> E["⚙️ /api/analyze<br/>Construct prompt & query Gemini"]
-    E --> F{"🤖 gemini-3.5-flash"}
+    E --> F{"🤖 gemini-3.6-flash"}
     F -->|"Success"| H["✅ Zod Schema Validation"]
     F -->|"Rate limit / spike"| G["⚡ gemini-3.5-flash-lite<br/>(Fallback)"]
     G --> H

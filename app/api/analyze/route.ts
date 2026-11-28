@@ -134,7 +134,7 @@ function computeOverallScore(breakdown: { category: string; score: number }[]): 
 }
 
 async function callGemini(prompt: string, isRetry = false) {
-  const models = ['gemini-3.5-flash', 'gemini-3.5-flash-lite']
+  const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite']
   let lastError: Error | null = null
 
   const finalPrompt = isRetry
