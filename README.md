@@ -5,12 +5,13 @@
 **AI-powered resume analysis and job description matching.**
 Upload a resume, paste a job description, and get an objective match score, keyword gap analysis, and ranked improvement tips.
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_Site-2ea44f?style=for-the-badge)](https://your-app.vercel.app)
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_Site-2ea44f?style=for-the-badge)](https://airesumecorrection.vercel.app/)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github)](https://github.com/Sumit-sourabh45/AI-Resume-Analyser)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Clerk](https://img.shields.io/badge/Clerk_Auth-6C47FF?style=flat-square&logo=clerk&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
@@ -34,22 +35,6 @@ Upload a resume, paste a job description, and get an objective match score, keyw
 - [Deployment](#-deployment)
 - [Privacy](#-privacy)
 - [Author](#-author)
-
----
-
-## 🌐 Live Demo
-
-👉 **[Live website URL](https://airesumecorrection.vercel.app/)**
-
-
----
-
-## 🖼️ Screenshots
-
-| Landing Page |
-| :---: |
-| ![Landing](public/landing_page.png) | 
-
 
 ---
 
@@ -78,6 +63,7 @@ Prioritized (High / Medium / Low) recommendations that cite specific lines from 
 
 ### ⚙️ Under the Hood
 - **Serverless PDF Extraction:** in-memory text extraction with `unpdf`, preserving line breaks and structure without native C++ dependencies. Scanned/image-only PDFs are caught gracefully.
+- **Clerk Authentication & Route Security:** protected `/api/analyze` endpoint requiring authentication (Google or Email) to prevent quota abuse and ensure secure access.
 - **Cascading Model Fallback:** requests start with `gemini-3.5-flash` and automatically cascade to `gemini-3.5-flash-lite` on rate limits or demand spikes.
 - **Copy Summary:** one click copies the full analysis (score, missing keywords, tips) as clean plain text.
 - **Zero Data Retention:** in-memory processing only, with no database and no disk logging.
@@ -92,6 +78,7 @@ Prioritized (High / Medium / Low) recommendations that cite specific lines from 
 | :--- | :--- |
 | **Framework** | ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white) App Router + Turbopack |
 | **Language** | ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) |
+| **Authentication** | ![Clerk](https://img.shields.io/badge/Clerk-6C47FF?style=flat-square&logo=clerk&logoColor=white) `@clerk/nextjs` (OAuth, Email, Protected Routes) |
 | **UI Library** | ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) |
 | **AI & SDK** | ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) via `@google/genai` |
 | **Validation** | ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white) strict runtime JSON contracts |
@@ -109,22 +96,23 @@ Prioritized (High / Medium / Low) recommendations that cite specific lines from 
 
 ```mermaid
 flowchart TD
-    A["📄 Upload resume<br/>(PDF or plain text)"] --> B["🔍 /api/parse-pdf<br/>In-memory extraction with unpdf"]
-    B --> C["📝 Resume text"]
-    D["📋 Paste job description"] --> E
-    C --> E["⚙️ /api/analyze<br/>Build prompt + send to Gemini"]
+    A["📄 Upload Resume<br/>(PDF or Plain Text)"] -->|"PDF"| B["🔍 /api/parse-pdf<br/>In-memory extraction via unpdf"]
+    A -->|"Plain Text"| C["📝 Extracted Resume Text"]
+    B --> C
+    D["📋 Paste Job Description"] --> E
+    C --> E["⚙️ /api/analyze<br/>Construct prompt & query Gemini"]
     E --> F{"🤖 gemini-3.5-flash"}
-    F -- "Success" --> H
-    F -- "Rate limit / demand spike" --> G["🤖 gemini-3.5-flash-lite<br/>(fallback)"]
-    G --> H["✅ Zod schema validation"]
-    H --> I["🧮 Deterministic overall score<br/>0.35·Skills + 0.30·Exp + 0.25·Keywords + 0.10·Clarity"]
-    I --> J["📊 Results<br/>Score · Breakdown · Keyword gaps · Tips"]
- 
-    style A fill:#e0f2fe,stroke:#0284c7,stroke-width:1px
-    style D fill:#e0f2fe,stroke:#0284c7,stroke-width:1px
-    style F fill:#ede9fe,stroke:#7c3aed,stroke-width:1px
-    style G fill:#fef3c7,stroke:#d97706,stroke-width:1px
-    style J fill:#dcfce7,stroke:#16a34a,stroke-width:1px
+    F -->|"Success"| H["✅ Zod Schema Validation"]
+    F -->|"Rate limit / spike"| G["⚡ gemini-3.5-flash-lite<br/>(Fallback)"]
+    G --> H
+    H --> I["🧮 Deterministic Scoring<br/>0.35·Skills + 0.30·Exp + 0.25·Keywords + 0.10·Clarity"]
+    I --> J["📊 Final Report<br/>Score · Breakdown · Keyword Gaps · Ranked Tips"]
+
+    style A fill:#e0f2fe,stroke:#0284c7,stroke-width:1px,color:#0f172a
+    style D fill:#e0f2fe,stroke:#0284c7,stroke-width:1px,color:#0f172a
+    style F fill:#ede9fe,stroke:#7c3aed,stroke-width:1px,color:#0f172a
+    style G fill:#fef3c7,stroke:#d97706,stroke-width:1px,color:#0f172a
+    style J fill:#dcfce7,stroke:#16a34a,stroke-width:1px,color:#0f172a
 ```
 
 
@@ -176,6 +164,8 @@ Create a `.env.local` file in the project root:
 
 ```env
 GEMINI_API_KEY=your_google_gemini_api_key_here
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
 ```
 
 ### Run
@@ -204,11 +194,11 @@ resume-ai/
 ├── app/
 │   ├── api/
 │   │   ├── analyze/
-│   │   │   └── route.ts          # Gemini AI evaluation with Zod schema & fallback
+│   │   │   └── route.ts          # Protected Gemini AI analysis with Zod validation
 │   │   └── parse-pdf/
 │   │       └── route.js          # In-memory PDF text extraction using unpdf
 │   ├── components/
-│   │   ├── Navbar.tsx            # Sticky top navigation with smooth scroll
+│   │   ├── Navbar.tsx            # Sticky navigation with Clerk user controls
 │   │   ├── Hero.tsx              # Landing hero with example report preview
 │   │   ├── Features.tsx          # 6-card feature grid
 │   │   ├── HowItWorks.tsx        # 3-step workflow guide
@@ -223,11 +213,14 @@ resume-ai/
 │   │   └── Footer.tsx            # Navigation links and disclaimer
 │   ├── lib/
 │   │   └── analysis-schema.ts    # Zod validation schema & TypeScript types
+│   ├── sign-in/                  # Clerk sign-in route
+│   ├── sign-up/                  # Clerk sign-up route
 │   ├── favicon.ico               # Multi-resolution optimized favicon
 │   ├── globals.css               # Design tokens, base typography, and focus states
-│   ├── layout.tsx                # Next.js root layout with font definitions
-│   ├── page.tsx                  # Main client view (inputs, state, results)
-│   └── page.module.css           # Responsive layout rules & input styling
+│   ├── layout.tsx                # Next.js root layout with ClerkProvider & fonts
+│   ├── page.tsx                  # Main client view (auth gate, inputs, state, results)
+│   └── page.module.css           # Responsive layout rules & auth gate styling
+├── proxy.ts                      # Clerk authentication middleware for Next.js 16
 ├── next.config.ts                # Serverless external package configuration
 ├── package.json
 └── tsconfig.json

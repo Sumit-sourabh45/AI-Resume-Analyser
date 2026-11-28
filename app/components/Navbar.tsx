@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import { Show, SignInButton, UserButton } from '@clerk/nextjs'
 import styles from './Navbar.module.css'
 
 const NAV_LINKS = [
@@ -48,6 +49,16 @@ export default function Navbar() {
           <a href="#analyzer" className={styles.ctaButton}>
             Analyze my resume
           </a>
+          <div className={styles.authGroup}>
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button className={styles.signInButton}>Sign in</button>
+              </SignInButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </div>
         </div>
 
         <button
@@ -81,6 +92,20 @@ export default function Navbar() {
           <a href="#analyzer" className={styles.ctaButton} onClick={close}>
             Analyze my resume
           </a>
+          <div className={styles.mobileAuth}>
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button className={styles.signInButton} onClick={close}>
+                  Sign in
+                </button>
+              </SignInButton>
+            </Show>
+            <Show when="signed-in">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <UserButton showName />
+              </div>
+            </Show>
+          </div>
         </div>
       )}
     </nav>

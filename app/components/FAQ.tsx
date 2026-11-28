@@ -5,8 +5,12 @@ import styles from './FAQ.module.css';
 
 const faqs = [
   {
+    q: 'Do I need an account to use the analyzer?',
+    a: 'Yes, a account is required before running an analysis. You can sign up in seconds using Google or email.'
+  },
+  {
     q: 'Is my resume data stored?',
-    a: 'No. Your resume and job description are processed in memory and sent directly to Google Gemini for analysis. We do not store your data in any database, nor do we save or retain your resume on our servers.',
+    a: 'No. Even with a user account, your resume and job description are processed strictly in memory and sent directly to Google Gemini for real-time analysis. We do not store your resume files, parsed text, or job descriptions on our servers.',
   },
   {
     q: 'How is the match score calculated?',
@@ -15,10 +19,6 @@ const faqs = [
   {
     q: 'Which AI model is used?',
     a: 'The app uses Google Gemini. It sends requests to gemini-3.5-flash and automatically falls back to gemini-3.5-flash-lite if the primary model is unavailable.',
-  },
-  {
-    q: 'Is it free to use?',
-    a: 'Yes, the analyzer is completely free to use with no account or sign-up required.',
   },
   {
     q: 'What file formats are supported?',

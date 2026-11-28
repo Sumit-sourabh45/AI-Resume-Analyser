@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai'
 import { analysisSchema } from '@/app/lib/analysis-schema'
+import { auth } from '@clerk/nextjs/server'
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 
@@ -174,6 +175,14 @@ function extractJson(raw: string): unknown {
 
 export async function POST(req: Request) {
   try {
+    const { userId } = await auth()
+    if (!userId) {
+      return Response.json(
+        { error: 'Authentication required. Please sign in or create a account to analyze your resume.' },
+        { status: 401 }
+      )
+    }
+
     const body = await req.json()
     const { resumeText, jobDescription } = body as {
       resumeText?: string
