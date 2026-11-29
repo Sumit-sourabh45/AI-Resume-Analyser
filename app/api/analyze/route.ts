@@ -134,7 +134,7 @@ function computeOverallScore(breakdown: { category: string; score: number }[]): 
 }
 
 async function callGemini(prompt: string, isRetry = false) {
-  const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite']
+  const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash']
   let lastError: Error | null = null
 
   const finalPrompt = isRetry
@@ -149,7 +149,8 @@ ${prompt}`
 
   for (const model of models) {
     try {
-      const response = await ai.models.generateContent({
+      // 15-second timeout per model to prevent long hangs
+      const apiCall = ai.models.generateContent({
         model,
         contents: finalPrompt,
         config: {
@@ -157,6 +158,12 @@ ${prompt}`
           temperature: 0.1, // Low temperature for consistent, objective evaluation
         },
       })
+
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Model ${model} timed out after 15s`)), 15000)
+      )
+
+      const response = await Promise.race([apiCall, timeout])
       return response.text ?? ''
     } catch (e) {
       console.warn(`Model ${model} failed:`, (e as Error).message)

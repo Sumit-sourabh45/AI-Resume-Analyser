@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: 'Which AI model is used?',
-    a: 'The app uses Google Gemini. It sends requests to gemini-3.6-flash and automatically falls back to gemini-3.5-flash-lite if the primary model is unavailable.',
+    a: 'The app uses Google Gemini. It sends requests to gemini-3.5-flash-lite for ultra-fast sub-second evaluations and automatically falls back to gemini-2.5-flash if the primary model is unavailable.',
   },
   {
     q: 'What file formats are supported?',
